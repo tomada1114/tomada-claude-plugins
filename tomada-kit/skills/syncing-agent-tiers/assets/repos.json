@@ -12,8 +12,10 @@
     "bunshin",
     "claude-usage-bar",
     "townsfolk",
-    "research-shopping",
     "vibe-coding-studio",
-    "typescript-template"
+    "typescript-template",
+    "web-game-template",
+    "chrome-extension-template",
+    "beatana"
   ]
 }
