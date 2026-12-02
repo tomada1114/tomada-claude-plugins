@@ -10,7 +10,7 @@ description: >-
 
 # orchestrating-models
 
-どのモデルに何をやらせるかを決めるための運用手順。メインセッションは Opus 5.5 high で、計画・判断・実行を自分で持つ。委譲先は仕事の形で 4 段に分かれる。確定仕様の機械的作業は Opus 5.5 medium の `executor`、ブリーフに書き出せる難所とレビューは Fable 5.2 high の `architect`、ファイルを書き換えない調べ物は Haiku 5.5 xhigh の `scout`、ツールを使わない一発の文章仕事は Sonnet 5.5 high の `worker`。安さだけで段を選ばない。難しい実装を low に渡して手戻りするほうが、最初から自分でやるより高くつく。
+どのモデルに何をやらせるかを決めるための運用手順。メインセッションは Opus 5.5 high で、計画・判断・実行を自分で持つ。委譲先は仕事の形で 4 段に分かれる。確定仕様の機械的作業は Opus 5.5 medium の `executor`、ブリーフに書き出せる難所と範囲を絞ったレビューは Fable 5.2 medium の `architect`、ファイルを書き換えない調べ物は Haiku 5.5 xhigh の `scout`、ツールを使わない一発の文章仕事は Sonnet 5.5 high の `worker`。安さだけで段を選ばない。難しい実装を low に渡して手戻りするほうが、最初から自分でやるより高くつく。逆に、広く読むだけの仕事に高い段を当てない。Fable は狭く絞った材料で判断する段で、広く読む段(収集・検出・統合)は下の段が持つ。
 
 **使わない場面:** 会話的な質問への回答、単一ファイルの小さな編集、対話で細かく舵取りしたい作業。委譲のオーバーヘッドが本体コストを上回る。
 
@@ -20,17 +20,17 @@ description: >-
 |---|---|---|
 | メインセッション | Opus 5.5 **high** | settings.json の `model` と `modelSettings.claude-opus-5-5.effortLevel` |
 | 実行役サブエージェント | Opus 5.5 **medium** | 名前付きエージェント `executor`(`~/.claude/agents/executor.md`) |
-| 難所担当サブエージェント | Fable 5.2 **high** | 名前付きエージェント `architect`(`~/.claude/agents/architect.md`) |
+| 難所担当サブエージェント | Fable 5.2 **medium** | 名前付きエージェント `architect`(`~/.claude/agents/architect.md`) |
 | 調べ物サブエージェント | Haiku 5.5 **xhigh** | 名前付きエージェント `scout`(`~/.claude/agents/scout.md`) |
 | 文章仕事サブエージェント | Sonnet 5.5 **high** | 名前付きエージェント `worker`(`~/.claude/agents/worker.md`) |
 
 **既定の姿勢は「自分でやる」。** Opus 5.5 は完全な仕様を最初に全部持ったまま走るときに一番よく働く。公式ガイドも、委譲の量はハーネスの文言しだいで増え、サブエージェントがセッション費用の大きな割合を占めうるとしている。委譲するのは §3 の理由があるときだけ。主な失敗は過剰委譲と過剰検証。
 
-**大事な場面は Fable 5.2 high。** 文脈と切り離せるなら `architect` に渡し、切り離せないならメインのまま進める。会話の途中でメインの effort は変えない(プロンプトキャッシュが切れて、会話全体を入れ直す費用がかかるおそれがある)。
+**大事な場面は Fable 5.2 medium の `architect`。** 文脈と切り離せるなら `architect` に渡し、切り離せないならメインのまま進める。会話の途中でメインの effort は変えない(プロンプトキャッシュが切れて、会話全体を入れ直す費用がかかるおそれがある)。
 
-**委譲する価値があるのは、メインより安い段か、メインより賢い段だけ。** `executor`(Opus 5.5 medium)はメインの約 7 割の費用で済む段、`architect`(Fable 5.2 high)はメインより賢い段。メインと同格の段(Opus 5.5 high)は作らない。メインがやっても同じ品質で、委譲の固定費だけが余分にかかる。
+**委譲する価値があるのは、メインより安い段か、メインより賢い段だけ。** `executor`(Opus 5.5 medium)はメインの約 7 割の費用で済む段、`architect`(Fable 5.2 medium)はメインより賢い段。メインと同格の段(Opus 5.5 high)は作らない。メインがやっても同じ品質で、委譲の固定費だけが余分にかかる。
 
-**`architect` は高い。** 1 タスクあたりメイン(Opus 5.5 high)の約 2.6 倍かかる。渡すのは、メインでは落ちそうな難所、レビュー・バグ発見、散在情報の統合に限る。仕様が固まった複数ファイルの実装は、まとまった量なら `executor`、判断が残るならメインが自分で持つ。
+**`architect` は狭く読んで判断する段。** 1 タスクあたりの費用はメイン(Opus 5.5 high)とほぼ同じ(約 1.1 倍)だが、トークン単価が高く、読む量に比例して効く。渡すのは、メインでは落ちそうな難所、範囲の決まったレビュー(差分・数ファイル)・バグ発見、絞り込まれた finding の反証と選別に限る。広く読む仕事は渡さない: 収集・列挙は `scout`、広い範囲の検出(リポジトリ全体・観点別のバグや負債探し)は `executor`、調査結果の統合は `worker` かメイン、未知の洗い出しは `scout` で事実を集めてメインが判断する。仕様が固まった複数ファイルの実装は、まとまった量なら `executor`、判断が残るならメインが自分で持つ。
 
 **`scout` と `worker` は、仕事の形で選ぶ段で、賢さの段ではない。**
 
@@ -44,23 +44,25 @@ description: >-
 | タスクの性質 | 担当 |
 |---|---|
 | 要件解釈・設計・トレードオフ判断・分解と委譲設計・ユーザーとの確認・最終レビュー、判断が残る実装 | メイン(委譲しない) |
-| ブリーフに書き出せる難所(多段の推論が要る実装・原因究明)、コードレビュー/バグ発見、散在情報の統合 | **`architect`**(Fable 5.2 high) |
+| ブリーフに書き出せる難所(多段の推論が要る実装・原因究明)、範囲の決まったコードレビュー/バグ発見(差分・数ファイル)、下の段が絞り込んだ finding の反証・選別 | **`architect`**(Fable 5.2 medium) |
+| 広い範囲の検出(リポジトリ全体や観点別のバグ・負債探しなど、多数のファイルを読んで候補を挙げる) | **`executor`**(Opus 5.5 medium)。結論を決める選別だけ `architect` |
+| 複数の調査結果の統合(報告を突き合わせて矛盾・欠落・重複を整理する) | 数本ならメイン、多ければ報告をブリーフに貼って **`worker`** |
 | 仕様が確定した実装、機械的作業(テスト追加、CI を通す、コミット、PR 作成、一括置換・整形) | **`executor`**(Opus 5.5 medium) |
 | ファイルを書き換えない、判断を含まない調査・収集・列挙・要約(コード検索、条件に合う箇所の全件列挙、大量に読んで結論だけ返す、Web で事実を集める) | **`scout`**(Haiku 5.5 xhigh) |
 | ツールを使わない一発の文章仕事: ブリーフだけから項目を書き出す、書かれた基準で項目を判定して決まった形式(JSON など)で返す。後段に検査があるもの | **`worker`**(Sonnet 5.5 high) |
 
-判断基準は**仕様の確定度であって作業の大きさではない**。`executor` が「どういう意味か」と聞き返してきそうなら、仕様がまだ固まっていない合図で、メインが固めるか自分で実装する。難所だから一律に `architect` でもない。会話の文脈が要るなら、メインの effort を上げて自分でやる。
+判断基準は**仕様の確定度であって作業の大きさではない**。`executor` が「どういう意味か」と聞き返してきそうなら、仕様がまだ固まっていない合図で、メインが固めるか自分で実装する。難所だから一律に `architect` でもない。会話の文脈が要るなら、メインのまま自分でやる(effort は変えない)。
 
 **選ばない組み合わせ:**
 
-- Fable 5.2 の xhigh / max: xhigh は high と賢さが変わらず費用だけ増え、max はわずかな上積みに high の約 3 倍の費用がかかる。公式も「上積みを測って確かめたときだけ」としている
-- Fable 5.2 の low / medium のサブエージェント: メインより少し賢いだけで、トークン単価が高く architect(high)ほどの差もないので作らない
+- Fable 5.2 の high / xhigh / max: medium の約 2.4 倍以上の費用がかかる。medium はメインとほぼ同じ費用でメインより賢く、この差で足りる難所に絞って渡す(ユーザーの指定)。xhigh は high と賢さが変わらず費用だけ増え、max はわずかな上積みに high の約 3 倍の費用がかかる
+- Fable 5.2 の low: Cost per Task が取得できておらず、トークン単価が高いので安い段にならない見込み
 - Opus 5.5 の xhigh / max: 使わない。Opus 5.5 high は名前付きサブには使わない(メインと同格)が、Workflow で多数並列に回す検出段の `'opus'` + `'high'` には使う([references/delegation-patterns.md](references/delegation-patterns.md#workflow-の段の割当))
 - Sonnet 5.5 の high 以外、Fable 5.1・Opus 5・Sonnet 5 の全段
 - ファイルを書き換えるエージェント作業に `worker` や `scout`: `scout` は書き込みツールを持たない。`worker` はツールなしの一発仕事に限る
 - Haiku 5.5 の max: xhigh は `scout` に固定(ユーザー指定)。xhigh では複数ターンで本文が空のまま終わることがあるので、空の返答は再依頼する
 
-**effort の届け方:** Agent ツールは `model` しか取らず effort を取らない。**`model: fable` や `model: opus` だけで起動すると、effort は `modelSettings` から決まり、段が崩れる。** 段は必ず `subagent_type: executor` / `architect` / `scout` / `worker` で指定する。定義の frontmatter が `model` と `effort` を持っている(`architect` は `claude-fable-5-2` + `high`、`executor` は `claude-opus-5-5` + `medium`、`scout` は `claude-haiku-5-5` + `xhigh`、`worker` は `claude-sonnet-5-5` + `high`)。組み込みの `Explore`・`Plan`・`general-purpose` は effort を持たずメインから引き継ぐので、委譲先には選ばない。Workflow の `agent()` は `model` と `effort` を段ごとに取るので、どちらも必ず添える。省くとメインのモデルと effort(Opus 5.5 high)を引き継ぐ。段ごとの当て方は [references/delegation-patterns.md](references/delegation-patterns.md#workflow-の段の割当) を読む。
+**effort の届け方:** Agent ツールは `model` しか取らず effort を取らない。**`model: fable` や `model: opus` だけで起動すると、effort は `modelSettings` から決まり、段が崩れる。** 段は必ず `subagent_type: executor` / `architect` / `scout` / `worker` で指定する。定義の frontmatter が `model` と `effort` を持っている(`architect` は `claude-fable-5-2` + `medium`、`executor` は `claude-opus-5-5` + `medium`、`scout` は `claude-haiku-5-5` + `xhigh`、`worker` は `claude-sonnet-5-5` + `high`)。組み込みの `Explore`・`Plan`・`general-purpose` は effort を持たずメインから引き継ぐので、委譲先には選ばない。Workflow の `agent()` は `model` と `effort` を段ごとに取るので、どちらも必ず添える。省くとメインのモデルと effort(Opus 5.5 high)を引き継ぐ。段ごとの当て方は [references/delegation-patterns.md](references/delegation-patterns.md#workflow-の段の割当) を読む。
 
 **他スキルからの参照:** このスキルがモデル割当の正本。
 
@@ -84,7 +86,9 @@ description: >-
 | 独立した大きめのトラックが複数本 | 並列に委譲。各トラックを下の行で段に振る |
 | 仕様が確定した機械的作業、まとまった量の書き出し(確定仕様の実装、ドキュメント、長いファイル生成、複数ファイル編集) | `executor`(メインの約 7 割の費用。文章を書かせる仕事は `worker` へ) |
 | 大量に読むが読んだ内容自体は後で使わない | `scout`(コンテキスト隔離。書き換えが要るなら `executor`) |
-| メインでは落ちそうな難所・レビュー・散在情報の統合で、ブリーフに書き出せるもの | `architect`(メインの約 2.6 倍。本数は最小限) |
+| メインでは落ちそうな難所・範囲の決まったレビュー・絞り込まれた finding の選別で、ブリーフに書き出せるもの | `architect`(メインの約 1.1 倍。読む量で効くので材料を絞り、本数は最小限) |
+| 広い範囲を読んで候補を挙げる検出(リポジトリ全体・観点別) | `executor`。候補の反証・選別だけ `architect` |
+| scout の報告など、複数の調査結果の統合 | 数本ならメイン、多ければ `worker`(報告をブリーフに貼る) |
 | ファイルを書き換えない調査・収集・列挙・要約 | `scout`(100k トークン超で単価 5 倍) |
 | ツールを使わず、1 回の返答で済む書き出し・判定を大量にこなす(後段に検査あり) | `worker` |
 | 難所だが会話の文脈と切り離せない | 委譲せず、メインのまま進める(effort は変えない) |
@@ -119,7 +123,7 @@ description: >-
 ### 統合とレビュー
 
 - サブエージェントからは要約(結論・変更点・未解決事項)だけ受け取り、生ログや全文 diff をメインのコンテキストへ戻さない
-- 複数の調査結果を突き合わせて整理する作業は、読んだ中身を自分の判断で使わず、量が多いときに限って architect に委譲する
+- 複数の調査結果を突き合わせて整理する作業は、数本ならメインが読む。量が多く、読んだ中身を自分の判断で使わないなら、報告をブリーフに貼って `worker` に整理させる。architect には渡さない
 - 自分で実行した分と委譲分の整合を取り、報告の整合性・設計判断・逸脱(implementation-notes.md の Deviations)をレビューする
 - 検証はサブエージェント側で完結させ、実行したコマンドと結果を報告させる。ただし検証手順そのものは指示しない(過剰検証になる)
 - `architect` の要約は大きな変更を挙げるが小さな変更を落としやすい。コードを書き換えさせたら要約だけでなく diff を見る

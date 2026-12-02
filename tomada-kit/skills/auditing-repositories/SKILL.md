@@ -8,7 +8,7 @@ description: >-
   file the findings as GitHub issues that follow the repository's own issue
   conventions (triaging-issues, issue forms, past issues). A finding inherited from the
   template is also filed in the template repository. Cheap read-only sub-agents collect
-  the evidence and high-effort analysts judge it. Changes no code; shipping-issues and
+  the evidence and Opus analysts judge it. Changes no code; shipping-issues and
   tdd do that afterwards. Use when asked to audit a repository, find technical debt,
   review a codebase's architecture or test quality, decide what to refactor, or
   health-check a template repository.
@@ -107,8 +107,9 @@ Fill [references/agents/analyst.md](references/agents/analyst.md) per lens. Incl
 absolute paths to the lens file, the survey (or "none" when Phase 1 did not cover the
 lens), and the intent files, plus the scope and any previous findings. Add the gate
 commands the repository documents for tests, coverage and lint as allowed checks. Hand
-each to an `architect` sub-agent in parallel. Cap: 4 analysts.
-For a small repository, give one `architect` all selected lenses in a single brief.
+each to an `executor` sub-agent in parallel. Cap: 4 analysts. An analyst reads widely,
+so it runs on `executor`; `architect` is kept for the narrow redesign in Phase 3.
+For a small repository, give one `executor` all selected lenses in a single brief.
 Sub-agents return text and write no files. Save each analyst's reply verbatim as
 `$RUN/analysis-<lens>.md`; when the host has already stored a long reply in a file,
 copy that file rather than retyping it. Tier criteria live in the

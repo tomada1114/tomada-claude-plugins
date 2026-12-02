@@ -37,12 +37,12 @@ Fable 5.2 は書かれたことを前のモデルより忠実に守る。承認�
 - **サブエージェントの量はハーネスの文言しだい**: 委譲を促す行があればよく委譲し、xhigh / max では自分の成果のレビューにも使う。スキルやエージェント定義に「サブエージェントを使え」という常設の指示を書かない。本数の上限はブリーフで指定する。
 - **文体規則を忠実に守る**: 「1 文 20 語以内」のような硬い上限は文章をぶつ切りにする。読み手を説明する(「ツール呼び出しも開いたファイルも見ていない読み手が、これだけ読んで分かるように」)。
 - **トークン予算をプロンプトに書かない**: 書かれた予算の大きさで使う量が変わる。
-- **高 effort では毎回考える**: high 以上は挨拶への返事にも思考が入る。メインを high に上げたままにしない。
+- **高 effort では毎回考える**: high 以上は挨拶への返事にも思考が入る。architect を medium に置くのはこのためでもある。
 - **会話途中の指示変更は最新ターンで**: システムプロンプトやツール定義を途中で変えると、以降の思考ブロックが無効になる。Claude Code はこれを処理するが、自作ハーネスや Workflow スクリプトでは履歴を追記のみに保つ。
 
 ## architect に渡すとき
 
-Fable 5.2 high。$9.08/task と高いので、渡すのはメインでは落ちそうな難所・レビュー・統合に限り、本数は最小限にする。**ゴールと制約**を渡し、手順は縛りすぎない。
+Fable 5.2 medium($3.80/task、メインの約 1.1 倍)。トークン単価が高く読む量で効くので、渡すのはメインでは落ちそうな難所・範囲の決まったレビュー・絞り込まれた finding の選別に限り、読む範囲を絞って本数は最小限にする。広く読む収集・検出・統合は渡さない。**ゴールと制約**を渡し、手順は縛りすぎない。
 
 - 何が決着済みで何が未決かを分けて書く。決着済みの判断を蒸し返させない
 - コードを書き換えさせるなら、所有の扱いを決めて書く。構造ごと任せるなら所有の一文を入れ、頼んだ箇所だけ直してほしいなら入れずに触ってよい範囲を書く
@@ -51,6 +51,7 @@ Fable 5.2 high。$9.08/task と高いので、渡すのはメインでは落ち�
 - レビュー・検出は全件報告 + confidence / severity。「重大なものだけ」「保守的に」と書くと本当に報告数が減る。選別はメインか別段でやる
 - 検証手順を指示しない。完了条件を「どこで何が通ったか」で書き、実行したコマンドと結果を報告させる
 - 機械的な部分を切り出せるなら、architect ではなく executor に渡す
+- 読む範囲(ファイル・差分・finding の一覧)をブリーフで指定する。リポジトリ全体を読ませない
 
 ## executor に渡すとき
 
@@ -99,12 +100,12 @@ Artificial Analysis Intelligence Index × Cost per Task。Fable 5.2 は v5.0.1(2
 | Opus 5.5 low | 34.5 | $0.98 | 使わない |
 | Sonnet 5.5 high | 41.1 | $1.64 | `worker`(ツールなしの一発仕事だけ。下記) |
 | Opus 5.5 medium | 48.1 | $2.45 | `executor`(下記) |
-| Opus 5.5 high | 51.7 | $3.46 | メインセッション、Workflow の多数並列の検出段 |
+| Opus 5.5 high | 51.7 | $3.46 | メインセッション、Workflow の検出段 |
 | Fable 5.2 low | 54 | 未取得 | 使わない |
-| Fable 5.2 medium | 56 | $3.80 | 使わない |
+| Fable 5.2 medium | 56 | $3.80 | `architect` |
 | Sonnet 5.5 xhigh | 49.6 | $4.09 | 使わない |
 | Opus 5.5 xhigh | 57.0 | $6.05 | 使わない |
-| Fable 5.2 high | 62 | $9.08 | `architect` |
+| Fable 5.2 high | 62 | $9.08 | 使わない |
 | Sonnet 5.5 max | 54.2 | $10.02 | 使わない |
 | Opus 5.5 max | 58.4 | $10.04 | 使わない |
 | Fable 5.2 xhigh | 62 | $14.83 | 使わない |
@@ -114,11 +115,11 @@ Index v5.0 系は Science と General が半分を占め、難しい課題が多
 
 **メインを Opus 5.5 high に置く理由。** ユーザーの指定。Fable 5.2 medium(56 / $3.80)より Index は 4.3pt 低く、費用は $0.34 安い。Opus 5.5 は完全な仕様を最初に全部持ったまま走る使い方で強く、計画・判断・実行を一つの文脈で持つ段になる。effort は会話の途中で変えない(キャッシュが切れるおそれがある)。xhigh(57.0 / $6.05)・max(58.4 / $10.04)は使わない。
 
-**崖は Fable 5.2 の high の上。** high → xhigh は Index が同じ 62 のまま +$5.75、xhigh → max は +3pt に +$11.71。公式も「能力の伸びの大半は high で出ている」としている。Fable は `architect` の high だけで使い、xhigh / max は使わない。
+**Fable は medium だけで使う。** medium → high は +6pt に +$5.28(約 2.4 倍)、high → xhigh は Index が同じ 62 のまま +$5.75、xhigh → max は +3pt に +$11.71。公式は「能力の伸びの大半は high で出ている」としているが、この構成ではメインとほぼ同じ費用で済む medium を選ぶ(ユーザーの指定)。
 
-**`architect` を Fable 5.2 high に置く理由。** メイン(51.7)より賢い段でなければ、難所を委譲する意味がない。Opus 5.5 のどの段もメインを大きくは上回らない(xhigh 57.0、max 58.4)。Fable 5.2 high(62 / $9.08)は Opus 5.5 max(58.4 / $10.04)を賢さでも費用でも上回る。メインの 2.6 倍かかるので本数を絞る。
+**`architect` を Fable 5.2 medium に置く理由。** メイン(51.7)より賢い段でなければ、難所を委譲する意味がない。Fable 5.2 medium(56 / $3.80)はメインより +4.3pt で、費用はメインの約 1.1 倍。同じ賢さを Opus 5.5 で買うには xhigh(57.0 / $6.05)が要る。トークン単価は $8 / $40 per MTok と高く、読む量に比例して効くので、広く読む仕事は下の段に回し、architect には絞り込んだ材料だけを渡す。
 
-**`executor` を Opus 5.5 medium に置く理由。** メインより安い($2.45。メインの約 7 割)。low(34.5 / $0.98、FrontierCode 0.16・Briefcase 1279)より Index が 13.6pt 高く、仕様の小さな穴や手戻りが出にくい。それでもメイン(56)より賢くないので、確定仕様の機械的作業に限り、文章を書かせる仕事は `worker` に渡す。Haiku にしないのは、Anthropic が Haiku 5.5 の用途を要約・compaction・分類・狭い範囲のサブエージェントとし、複雑なエージェント型コーディングには Sonnet / Opus を勧めているから(Terminal-Bench 4.0 は Haiku 5.5 39.2% 対 Sonnet 5.5 70.6%)。Fable 5.2 low にしないのは、Cost per Task が未取得で、トークン単価が Opus 5.5 より高く、安い段にならない見込みだから。
+**`executor` を Opus 5.5 medium に置く理由。** メインより安い($2.45。メインの約 7 割)。low(34.5 / $0.98、FrontierCode 0.16・Briefcase 1279)より Index が 13.6pt 高く、仕様の小さな穴や手戻りが出にくい。それでもメイン(51.7)より賢くないので、確定仕様の機械的作業に限り、文章を書かせる仕事は `worker` に渡す。Haiku にしないのは、Anthropic が Haiku 5.5 の用途を要約・compaction・分類・狭い範囲のサブエージェントとし、複雑なエージェント型コーディングには Sonnet / Opus を勧めているから(Terminal-Bench 4.0 は Haiku 5.5 39.2% 対 Sonnet 5.5 70.6%)。Fable 5.2 low にしないのは、Cost per Task が未取得で、トークン単価が Opus 5.5 より高く、安い段にならない見込みだから。
 
 **`worker` を Sonnet 5.5 high に置く理由。** 文章の評価 AA-Briefcase は Sonnet 5.5 medium 1440 < Haiku 5.5 xhigh 1525 < Sonnet 5.5 high 1635 の順で、AutomationBench 0.59・GDP.pdf 0.25 でも Sonnet 5.5 high が Haiku 5.5 xhigh(0.36・0.18)を上回る。公式ガイドは low / medium で手順を要する JSON 判定に考えずに答えやすいとし、high が API の既定。`worker` の主な仕事は、後段のエージェントが聞き返さずに実装する Issue 本文などの書き出しで、中身が薄いと 1 往復の手戻りが価格差より高くつく。
 
@@ -132,6 +133,6 @@ Fable 5.1・Opus 5・Sonnet 5 は使わない。Fable 5.2 の単価は $8 / $40 
 |---|---|
 | メインセッション | settings.json の `model: opus` と `modelSettings.claude-opus-5-5.effortLevel: high` |
 | Agent ツール | `subagent_type: executor` / `architect` / `scout` / `worker`。定義 frontmatter の `model` と `effort`(`low` / `medium` / `high` / `xhigh` / `max` か整数)が効く。`model` だけの起動は effort が `modelSettings` から決まる。Fable 5.2 と Opus 5.5 は思考を切れず、Haiku 5.5 の既定 effort は medium |
-| Workflow の `agent()` | `model` と `effort` を段ごとに指定する(`'fable'` + `'high'`、`'opus'` + `'medium'`、`'haiku'` + `'xhigh'`、`'sonnet'` + `'high'`) |
+| Workflow の `agent()` | `model` と `effort` を段ごとに指定する(`'fable'` + `'medium'`、`'opus'` + `'medium'`、`'haiku'` + `'xhigh'`、`'sonnet'` + `'high'`) |
 
 数値は API 価格ベースの Cost per Task で、Max プランでは消費量の目安として使う。Opus 5.5・Sonnet 5.5・Haiku 5.5 の出典ノート: `~/ghq/github.com/tomada1114/iobsidian/Content/_material/claude-model-effort-cost-performance.md`(Fable 5.2 の数値は未記載)。

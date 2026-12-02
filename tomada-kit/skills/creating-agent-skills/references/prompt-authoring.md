@@ -83,10 +83,11 @@ A skill that spawns sub-agents says which tier each one runs on, by agent name. 
 
 | Sub-agent's job | Tier |
 |---|---|
-| A hard problem a brief can carry (multistep reasoning, a non-obvious algorithm, root-cause analysis), code review and bug-finding, synthesizing a large set of scattered findings | `architect` |
+| A hard problem a brief can carry (multistep reasoning, a non-obvious algorithm, root-cause analysis), code review and bug-finding on a bounded scope (a diff, a few files), refuting or ranking findings a cheaper stage narrowed | `architect` |
+| Wide detection that reads many files to list candidates (a whole repository, one lens across it) | `executor` |
 | Fully specified work with a clear pass/fail (settled-spec implementation, run the tests, add coverage, make CI green, commit, open the PR, bulk replace) | `executor` |
 | Read-only, judgment-free research, collection, enumeration and summarizing — work that changes no files | `scout` |
-| Single-shot, tool-free writing or checking from a complete brief, whose output a later stage checks (drafting items to a spec, judging items against a rubric) | `worker` |
+| Single-shot, tool-free writing or checking from a complete brief, whose output a later stage checks (drafting items to a spec, judging items against a rubric, reconciling pasted reports) | `worker` |
 
 The dividing line for `executor` is **spec completeness, not size**. If the sub-agent could plausibly come back asking what you meant, the spec was not settled: the main session settles it first, or keeps the step. `architect` is the most expensive tier, so a skill gives it only the steps that need more reasoning than the session itself, and as few spawns as the work allows. The lower the tier, the more self-contained the prompt must be: an `executor` spawn needs explicit paths, an explicit output shape, and no open questions; an `architect` spawn can be handed the goal and the constraints.
 

@@ -12,6 +12,10 @@ test-first without the context you have now, so every finding has to carry its o
 evidence, the target design, and a safe order of work. The owner wants depth: root
 causes rather than symptoms, and a straight answer where the current design is already
 the right one.
+
+The target design for each finding is part of the work asked of you, not an open spec:
+propose it as the lens file's "What a good proposal looks like" describes. Only the
+owner-decision cases in step 5 go back unresolved.
 </intent>
 
 <instructions>
