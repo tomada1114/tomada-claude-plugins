@@ -25,6 +25,7 @@ Run `/plugin` to browse interactively.
 | **designing-architecture** | Decide a new app's hard-to-reverse design choices from its signed-off requirements and UX drafts before any… |
 | **designing-wireframes** | Create ASCII wireframes for every screen and window, user flow diagrams, and per-screen states (empty… |
 | **evolving-skills** | Maintain skills from evidence when the user asks, with no approval step per change: record what went wrong… |
+| **gemini-deep-research** | Hand a research question to Gemini's Deep Research in the user's signed-in Chrome on this Mac, wait for the… |
 | **kicking-off-apps** | Take a rough app idea ("I want an app that…") to a new public GitHub repository cut from one of the user's… |
 | **orchestrating-models** | Decide which model and effort runs a piece of work, and whether to delegate it at all. |
 | **planning-tickets** | Break requirements and design documents into GitHub Issues an implementing agent can ship without asking… |
@@ -32,6 +33,7 @@ Run `/plugin` to browse interactively.
 | **refining-prompts** | Polish a rough instruction (often dictated by voice) into a precise prompt that can be handed straight to… |
 | **refining-requirements** | Turn a vague app idea or an incomplete spec into a signed-off, implementation-ready requirements document… |
 | **rethinking-prompt-assets** | Rethink a set of prompt assets from zero — memory files (CLAUDE.md, AGENTS.md), skills, sub-agent… |
+| **rex** | Use the rex CLI to manage Rex sessions, open tabs, arrange panes, run commands, inspect terminal output, and… |
 | **syncing-agent-tiers** | Push the canonical sub-agent tier definitions (executor, architect, scout, worker) into every listed… |
 | **ui-ux-designing** | Produces one app-wide UX guidelines document (docs/design/ux-guidelines.md or a caller-named path) fixing… |
 
