@@ -135,7 +135,7 @@ Behavioral signals worth more than any checklist:
 
 ## Testing across effort levels
 
-A skill is an addition to a model, not a standalone spec — what it needs to spell out depends on who reads it. Where the same skill runs at more than one effort level (a sub-agent at `executor` low, the main session at medium, an `architect` at high), run the same eval cases on each before calling it done:
+A skill is an addition to a model, not a standalone spec — what it needs to spell out depends on who reads it. Where the same skill runs on more than one tier (a `scout` or `executor` sub-agent, the main session, an `architect`), run the same eval cases on each before calling it done:
 
 - **Low effort**: does the skill give enough guidance, or does it need a step spelled out that higher effort would infer?
 - **High effort**: does it over-explain what the model already does unprompted, or invite scope the task did not ask for?

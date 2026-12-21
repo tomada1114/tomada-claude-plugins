@@ -93,7 +93,7 @@ anyway.
 
 Fill [references/agents/surveyor.md](references/agents/surveyor.md) with the lens file
 and one slice of the inventory's areas. Size each slice at roughly 10k source lines or
-less, which keeps a scout's context out of the model's high-price tier. Hand each brief
+less, so that a scout can enumerate all of it without skipping. Hand each brief
 to a `scout` sub-agent, in parallel. Cap: 6 scouts. Save the replies for a lens, slice
 after slice, as `$RUN/survey-<lens>.md`.
 
@@ -107,9 +107,9 @@ Fill [references/agents/analyst.md](references/agents/analyst.md) per lens. Incl
 absolute paths to the lens file, the survey (or "none" when Phase 1 did not cover the
 lens), and the intent files, plus the scope and any previous findings. Add the gate
 commands the repository documents for tests, coverage and lint as allowed checks. Hand
-each to an `executor` sub-agent in parallel. Cap: 4 analysts. An analyst reads widely,
-so it runs on `executor`; `architect` is kept for the narrow redesign in Phase 3.
-For a small repository, give one `executor` all selected lenses in a single brief.
+each to an `architect` sub-agent in parallel. Cap: 4 analysts, one per lens. A finding
+the analyst misses never comes back in a later phase, so this is where the judgment goes.
+For a small repository, give one `architect` all selected lenses in a single brief.
 Sub-agents return text and write no files. Save each analyst's reply verbatim as
 `$RUN/analysis-<lens>.md`; when the host has already stored a long reply in a file,
 copy that file rather than retyping it. Tier criteria live in the

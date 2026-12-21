@@ -47,10 +47,10 @@ Run `/plugin` to browse interactively.
 
 | Agent | Description |
 |---|---|
-| **architect** | Fable 5.2 medium の難所担当。 |
-| **executor** | Opus 5.5 medium の実行役。 |
-| **scout** | Haiku 5.5 xhigh の調べ物役。 |
-| **worker** | Sonnet 5.5 at high effort, the tier for briefed text work. |
+| **architect** | Opus 5.6 high の難所担当。 |
+| **executor** | Sonnet 5.6 medium の実行役。 |
+| **scout** | Sonnet 5.6 low の調べ物役。 |
+| **worker** | Sonnet 5.6 at medium effort, the tier for briefed text work. |
 
 ## Requirements
 

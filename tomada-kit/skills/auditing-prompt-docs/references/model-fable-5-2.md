@@ -59,8 +59,9 @@ trait seen from a different side, and most fixes are deletions.
   trim with server-side compaction or context editing. Claude Code, claude.ai,
   Managed Agents, and the Agent SDK already do this.
 - **Thinking blocks are bound to the model.** Moving a conversation from Fable
-  5.2 to any other model (Opus 5.5 included) loses its reasoning for those turns;
-  moving onto Fable 5.2 keeps it.
+  5.2 to another model loses its reasoning for those turns, except to Opus 5.6,
+  which reads Fable 5.2 blocks. Opus 5.6 and Sonnet 5.6 blocks do not carry over
+  to Fable 5.2.
 - **Advisor tool:** a Fable 5.2 executor accepts only a Fable 5.2 or Mythos 5.2
   advisor.
 - 1M context, 128k max output. $8 / $40 per MTok (Fable 5.1 was $10 / $50).
@@ -68,7 +69,7 @@ trait seen from a different side, and most fixes are deletions.
 ## Effort
 
 Start at `high`, the API default, and re-run the sweep rather than carrying over
-a level tuned on Fable 5.1 or Opus 5.5 — level names order the same way across
+a level tuned on Fable 5.1 or an Opus model — level names order the same way across
 models but do not mean the same amount of thinking.
 
 | Level | Use for |

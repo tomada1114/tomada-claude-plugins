@@ -27,20 +27,20 @@ divergences that decide which model file to open next.
 The single table worth consulting during an audit. Open the per-model file when
 the document targets one model specifically.
 
-| Behavior | Fable 5.2 | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+| Behavior | Fable 5.2 | Opus 5.6 | Sonnet 5.6 | Haiku 5.5 |
 |---|---|---|---|---|
-| Conversational length | effort barely changes reply length — prompt for it; final reports need the low-context-reader text | reports plainly; Opus 5's length problem not restated — re-test before adding conciseness text | not restated; carried over from Sonnet 5: calibrated to task complexity | not restated; xhigh/max replies get much longer |
-| Formatting in chat | not restated (5.1 under-formatted — re-test); follows style rules closely, so hard limits make prose choppy | standard | standard | standard; reasoning-like text can leak into the reply with thinking off or at `low` |
-| Progress updates during tool chains | long silent tool chains, no opening line; updates arrive as `thinking` blocks (`display: "updates"`); harness reminder, or ask for an opening line and recap | writes them by default, as `thinking` blocks (`display: "updates"`); may end unattended turns early with a report — name the unwanted stops | writes them; longer notes as `thinking` blocks (`display: "updates"`, or `between_tools`); remove hold-findings text; harness reminder after ~5 silent steps | not restated |
-| Initiative and scope | ends turns early at `low`/`medium` — use the finishing-work text; scope follows what the prompt says about code ownership | expands scope on narrow tasks (measured on Opus 5) | checks in early at `low`/`medium`; adds tests and docs at every level; own review rounds at `xhigh`/`max` | stops early and hands back on long agent prompts at `low` — use the keep-working text or raise effort |
-| Self-verification | standard; reviews its own work with subagents at `xhigh`/`max` | strong — remove verification instructions (measured on Opus 5) | checks its work, but at `low` may report done without a real check — keep a concrete check instruction | at `low`/`medium` may report code done without a check — keep a concrete check instruction |
-| Search in chat and knowledge work | not restated (5.1 searched less at `low`) | may miss context the request did not point to in multi-app work | answers from training knowledge where a search would catch changes — remove tool-discouraging text | give it today's date; needs a nudge at `low` and with long system prompts; blanket search rules overtrigger |
-| Subagent delegation | depends on the harness — readily where prompts invite it; remove standing delegate lines first, then put cost first in the spawn-tool description | delegates readily; cap it; responds to elapsed-time budgets | may launch reviewer subagents at `xhigh`/`max` unprompted | not restated; positioned as the narrowly scoped subagent, not the lead |
-| Instruction literalism | highest of the four: approval rules, cautions, "never" rules, and style limits are applied as written — name exact actions, write the exception into the rule | high on review-bar wording (measured on Opus 5) | not restated; carried over from Sonnet 5: high — state scope explicitly | use `high` when strict instruction following matters |
-| Thinking | always on, adaptive only; thinks before almost every reply at `high`+; "answer directly" has no effect at `medium`+ | always on; remove "think carefully" and write-out-your-reasoning lines | on by default; lowest setting `between_tools` (`disabled` returns 400); asking to think less is unreliable | on by default; `disabled` accepted at `high` or below (400 above); asking to answer directly does not stop it; at `xhigh` multi-turn can end with no visible text |
-| Effort default | `high`; most of the gain is present at `high`; `medium` for interactive work; re-sweep | `medium` (≈ Opus 5 `high`); thinks more per level — re-sweep | `high`, recalibrated — agentic coding from `medium`, chat `medium`/`low`; re-sweep | `medium` (first Haiku with effort); `xhigh`/`max` only for measured gains — compare with Sonnet 5.5 |
+| Length of replies and documents | effort barely changes reply length — prompt for it; final reports need the low-context-reader text | terser than Opus 5.5 — remove inherited conciseness text; add the full-detail text only for work like legal review; can slightly overrun strict limits | reports leave out changes, failures, and assumptions — use the final-report text | not restated; xhigh/max replies get much longer |
+| Formatting in chat | not restated (5.1 under-formatted — re-test); follows style rules closely, so hard limits make prose choppy | remove old style rules that drop grammar for brevity; can leave a bullet's quote or code block unindented | follows formatting rules very closely — an inherited anti-Markdown block removes nearly all lists | standard; reasoning-like text can leak into the reply with thinking off or at `low` |
+| Progress updates during tool chains | long silent tool chains, no opening line; updates arrive as `thinking` blocks (`display: "updates"`); harness reminder, or ask for an opening line and recap | can start tools before stating a plan — use the plan-first text; may end unattended turns early with a report (measured on Opus 5.5) | many tool calls before it says anything — same plan-first text; longer updates as `thinking` blocks | not restated |
+| Initiative and scope | ends turns early at `low`/`medium` — use the finishing-work text; scope follows what the prompt says about code ownership | pauses over minor side effects and treats other agents' warnings as rules — delete stale cautions, then use the check-in text; expands scope on narrow tasks (measured on Opus 5) | asks too many questions, and makes changes or sends messages nobody asked for — two paired texts | stops early and hands back on long agent prompts at `low` — use the keep-working text or raise effort |
+| Self-verification | standard; reviews its own work with subagents at `xhigh`/`max` | strong — remove verification instructions (measured on Opus 5); number-only answers at `low`/`medium` need the calculation text | checks less at lower levels — keep a concrete check instruction for code (measured on Sonnet 5.5) | at `low`/`medium` may report code done without a check — keep a concrete check instruction |
+| Search and research | not restated (5.1 searched less at `low`) | can read more than the task needs — use the focused-research text, not for coding | can search too long, or stop early on hard-to-find answers — adjust effort, or use the few-searches text | give it today's date; needs a nudge at `low` and with long system prompts; blanket search rules overtrigger |
+| Subagent delegation | depends on the harness — readily where prompts invite it; remove standing delegate lines first, then put cost first in the spawn-tool description | delegates readily; cap it (measured on Opus 5) | may launch reviewer subagents at `xhigh`/`max` unprompted (measured on Sonnet 5.5) | not restated; positioned as the narrowly scoped subagent, not the lead |
+| Instruction literalism | highest of the four: approval rules, cautions, "never" rules, and style limits are applied as written — name exact actions, write the exception into the rule | high on review-bar wording (measured on Opus 5); treats notes and warnings as rules | high on formatting, but drops format or persona rules when a user pushes — use the rules-hold text | use `high` when strict instruction following matters |
+| Thinking | always on, adaptive only; thinks before almost every reply at `high`+; "answer directly" has no effect at `medium`+ | always on, adaptive only; remove "think carefully" and write-out-your-reasoning lines | always on, adaptive only (`between_tools` returns 400); the tested minimal-thinking text works at `low`, at some cost in accuracy | on by default; `disabled` accepted at `high` or below (400 above); asking to answer directly does not stop it; at `xhigh` multi-turn can end with no visible text |
+| Effort default | `high`; most of the gain is present at `high`; `medium` for interactive work; re-sweep | `medium`; levels differ from Opus 5.5 — re-sweep, `low` included | `medium` (Sonnet 5.5 was `high`); `low` for cost; `max` last | `medium` (first Haiku with effort); `xhigh`/`max` only for measured gains — compare with Sonnet 5.6 |
 
-Detail: `model-fable-5-2.md`, `model-opus-5-5.md`, `model-sonnet-5-5.md`, `model-haiku-5-5.md`.
+Detail: `model-fable-5-2.md`, `model-opus-5-6.md`, `model-sonnet-5-6.md`, `model-haiku-5-5.md`.
 
 ## Clarity
 
@@ -108,8 +108,8 @@ markdown pulls markdown into the response.
 Where formatting control has to be tight, an XML format indicator is the
 strongest lever: "Write the prose sections in `<smoothly_flowing_prose>` tags."
 
-Calibrate length explicitly for anything the model writes to disk. Files and
-reports run long by default:
+Calibrate length explicitly for anything the model writes to disk. Where files
+and reports run long (Opus 5.6 is already terse, so test without this first):
 
 ```text
 Match the length of written documents to what the task needs: cover the
@@ -183,10 +183,11 @@ answer quality — typically for problems that require multistep reasoning. When
 in doubt, respond directly.
 ```
 
-On Opus 5.5 and Sonnet 5.5, lowering effort beats this instruction. On Sonnet
-5.5 and Haiku 5.5 asking to think less does not reliably reduce thinking, and on
-Fable 5.2 it has no effect at `medium` and above — lower the effort and delete
-the line (`rules.md` P016).
+Lowering effort comes first on every current model. On Haiku 5.5 asking to think
+less does not reliably reduce thinking, and on Fable 5.2 it has no effect at
+`medium` and above — lower the effort and delete the line (`rules.md` P016). On
+Sonnet 5.6 a tested text does cut thinking further at `low`
+(`model-sonnet-5-6.md#reducing-thinking`).
 
 To improve use of it after tool calls: "After receiving tool results, reflect on
 their quality and determine the best next step before proceeding."

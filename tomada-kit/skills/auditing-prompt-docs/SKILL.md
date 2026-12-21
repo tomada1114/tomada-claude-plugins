@@ -5,7 +5,7 @@ description: >-
   command definitions, reference files, whole repositories — against Anthropic's
   published prompting guidance for current Claude models, proposing edits for approval
   before writing anything. Also answers how to prompt a specific model: holds the per-
-  model guidance for Claude Fable 5.2, Claude Opus 5.5, Claude Sonnet 5.5, and
+  model guidance for Claude Opus 5.6, Claude Sonnet 5.6, Claude Fable 5.2, and
   Claude Haiku 5.5 alongside the cross-model practices. Use when reviewing or slimming an
   instruction file, when instructions are ignored or fire too often, when migrating a
   prompt to a newer model, or when refreshing this guidance after a model release.
@@ -105,12 +105,14 @@ compose: run its structural pass, this skill's wording pass.
 - [references/model-fable-5-2.md](references/model-fable-5-2.md) — Claude Fable 5.2 and Mythos 5.2: effort,
   early stopping, approvals, code ownership, progress updates, subagents, caution
   that piles up, instructions carried over from earlier models, final reports.
-- [references/model-opus-5-5.md](references/model-opus-5-5.md) — Claude Opus 5.5: effort calibration, thinking
-  always on, unattended runs, progress updates, pasted text, plus carried-over Opus 5 items.
-- [references/model-sonnet-5-5.md](references/model-sonnet-5-5.md) — Claude Sonnet 5.5: API changes from
-  Sonnet 5, recalibrated effort, initiative and scope, `between_tools`, JSON on
-  reasoning tasks, progress updates, mid-turn messages, coding verification,
-  plus carried-over Sonnet 5 items.
+- [references/model-opus-5-6.md](references/model-opus-5-6.md) — Claude Opus 5.6: effort, focused research,
+  plan-first updates, unnecessary check-ins, slow commands, written work,
+  calculations, plus carried-over Opus 5.5 and Opus 5 items (early stops in
+  unattended runs, over-verification).
+- [references/model-sonnet-5-6.md](references/model-sonnet-5-6.md) — Claude Sonnet 5.6: API changes from
+  Sonnet 5.5, effort, reducing thinking, questions and unrequested changes, web
+  research, final reports, compaction, system prompt rules, plus carried-over
+  Sonnet 5.5 and Sonnet 5 items (JSON on reasoning tasks, coding verification).
 - [references/model-haiku-5-5.md](references/model-haiku-5-5.md) — Claude Haiku 5.5: API changes from
   Haiku 4.5, effort (first Haiku with it), the empty reply at `xhigh`, search
   nudges, JSON with your own tools, early stopping, coding verification,

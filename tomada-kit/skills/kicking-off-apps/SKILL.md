@@ -168,8 +168,8 @@ changes later is rewritten in place in its skill, never only in an issue thread.
 
 Stages 1–3, 5, and 7 are dialogue with the user and run in this session. When the
 runtime can delegate, hand off only bounded, briefed work: a long verification run in
-stage 4 to a low-effort executor sub-agent; drafting many issue bodies from a settled
-plan in stage 8 to a tool-free writing sub-agent. The brief inlines what the
+stage 4 to an `executor` sub-agent; drafting many issue bodies from a settled
+plan in stage 8 to a `worker` sub-agent. The brief inlines what the
 sub-agent needs (for stage 8: the approved plan table and the issue template content
 from `planning-tickets`) and passes `repo_path` and `$STATE` as absolute paths, since a
 sub-agent neither shares this skill's directory nor starts in the clone. When it cannot,

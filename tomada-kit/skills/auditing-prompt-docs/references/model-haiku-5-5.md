@@ -4,8 +4,8 @@
 
 Built for high-volume, latency-sensitive work: classification, routing,
 extraction, summaries, context compaction, and narrowly scoped subagent tasks.
-For complex agentic coding (multistep command-line work), Anthropic points to
-Sonnet 5.5 or Opus 5.5. Haiku 4.5 prompts perform well unchanged; the sections
+For complex agentic coding (multistep command-line work), use the current Sonnet
+or Opus. Haiku 4.5 prompts perform well unchanged; the sections
 below are what Haiku 5.5 changes. Provenance in `sources.md`.
 
 ## Table of Contents
@@ -67,7 +67,7 @@ Response-shape and accounting changes that fail no request:
 - Same tokenizer as Claude 4.7 and later: about 30% more tokens than Haiku 4.5
   for the same text. Recount prompts and cost estimates.
 - Forced `tool_choice` (`any` or a named tool) is **accepted**, unlike Sonnet
-  5.5, but the response starts with the call and has no thinking. To let it
+  5.6, but the response starts with the call and has no thinking. To let it
   think first, send `auto` and say in the prompt when the tool applies.
 - Thinking blocks work only in the producing account or a linked one.
 - New: 1M context, browser use tool, safety-classifier refusals (no server-side
@@ -84,7 +84,7 @@ Claude API and in Claude Code. Compare two or three levels on your own evals.
 - **`medium`:** start here for most work, including agentic coding.
 - **`high`:** knowledge work, longer agent tasks, strict instruction following.
 - **`xhigh` / `max`:** only where a measured quality gain justifies the cost;
-  thinking and replies get much longer. Also run the eval on Sonnet 5.5 and
+  thinking and replies get much longer. Also run the eval on Sonnet 5.6 and
   compare performance, cost, and speed.
 
 - For less thinking, **lower effort**. Telling it in the prompt to answer
@@ -143,7 +143,7 @@ more than doubled output tokens per attempt.
 ## Verification on coding tasks
 
 At `low` and `medium` it sometimes reports a code change done without running a
-check. Unlike Opus 5.5, keep a concrete verification instruction — the
+check. Unlike on Opus, keep a concrete verification instruction — the
 carve-out in `rules.md` P001 applies: name the check rather than asking for
 generic double-checking.
 

@@ -200,7 +200,7 @@ LINE_RULES: list[LineRule] = [
         name="legacy-api",
         severity="error",
         why="Manual thinking budgets, thinking disabled, and assistant prefills return 400 on current models.",
-        fix="Use adaptive thinking with the effort parameter (Sonnet 5.5's lowest setting is between_tools); replace prefills with structured outputs or a direct instruction.",
+        fix="Use adaptive thinking with the effort parameter, and lower effort for less thinking; replace prefills with structured outputs or a direct instruction.",
         patterns=[
             r"\bbudget_tokens\b",
             r"\bthinking\s*[:=]\s*\{?\s*[\"']?type[\"']?\s*[:=]\s*[\"']enabled[\"']",
@@ -214,7 +214,7 @@ LINE_RULES: list[LineRule] = [
         id="P011",
         name="sampling-params",
         severity="warn",
-        why="Sonnet 5, Sonnet 5.5, and Haiku 5.5 return 400 for a non-default temperature, top_p, or top_k.",
+        why="Current models return 400 for a non-default temperature, top_p, or top_k (Opus 5.6 and Sonnet 5.6 can even at the default).",
         fix="Remove the parameter and steer tone or variety from the prompt instead.",
         patterns=[r"\b(temperature|top_p|top_k)\s*[:=]\s*[0-9]"],
     ),
@@ -222,7 +222,7 @@ LINE_RULES: list[LineRule] = [
         id="P014",
         name="forced-tool-choice",
         severity="warn",
-        why="Sonnet 5.5 and Fable 5.2 return 400 for tool_choice type any or tool (Sonnet 5.5 also on token counting).",
+        why="Opus 5.6, Sonnet 5.6, and Fable 5.2 return 400 for tool_choice type any or tool.",
         fix="Send tool_choice auto, mark the tool strict: true, and say in the prompt when to call it.",
         patterns=[
             r"\btool_choice\b[^\n]{0,20}\btype[\"']?\s*[:=]\s*[\"']?(any|tool)\b",
@@ -246,7 +246,7 @@ LINE_RULES: list[LineRule] = [
         id="P016",
         name="think-less-instruction",
         severity="warn",
-        why="A prompt line does not reduce thinking on current models (no effect on Fable 5.2 at medium effort and above); it only costs tokens.",
+        why="A prompt line rarely reduces thinking (no effect on Fable 5.2 at medium effort and above, unreliable on Haiku 5.5); only the Sonnet 5.6 guide has a tested text.",
         fix="Delete it and lower the effort level for those turns.",
         patterns=[
             r"\b(answer|respond|reply)\s+(directly\s+)?without\s+(deliberating|thinking|reasoning)\b",

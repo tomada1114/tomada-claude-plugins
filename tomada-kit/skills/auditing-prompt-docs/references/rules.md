@@ -56,7 +56,7 @@ verification step", "before responding, confirm ...".
 
 Current models verify and self-correct their own work by default. An added
 verification instruction compounds with that: the model runs the extra pass,
-spends the tokens, and the result does not improve. On Opus 5 (and so Opus 5.5) the guidance is
+spends the tokens, and the result does not improve. On Opus 5 (carried over to later Opus models) the guidance is
 explicit — when migrating a prompt, remove these instructions rather than
 rewriting them, along with any harness scaffolding that adds a separate
 verification step.
@@ -70,18 +70,20 @@ against the spec. That is a workflow stage, not a sentence in a prompt.
 
 Not this rule: an instruction to run a real check that exercises a code change
 (tests, type-checker, build) and to say which check was skipped and why. Sonnet
-5.5 at `low` effort, and Haiku 5.5 at `low` and `medium`, sometimes report
+5.5 at `low` effort, and Haiku 5.5 at `low` and `medium`, sometimes reported
 changes done without one, and both guides recommend exactly that instruction
-(`model-sonnet-5-5.md#verification-on-coding-tasks`,
-`model-haiku-5-5.md#verification-on-coding-tasks`).
+(`model-sonnet-5-6.md#carried-over-from-sonnet-55`,
+`model-haiku-5-5.md#verification-on-coding-tasks`). Nor is an instruction to work
+a calculation out before giving a number, which the Opus 5.6 guide recommends
+(`model-opus-5-6.md#calculations`).
 
 ## P002 severity-self-filtering
 
 **Fires on:** "only report high-severity issues", "be conservative", "don't
 nitpick", "skip minor issues".
 
-This is the highest-value rule in the catalog. Sonnet 5 and Opus 5 / 5.5 follow the
-instruction literally: they investigate the code just as deeply, find the same
+This is the highest-value rule in the catalog. Sonnet 5 and Opus 5 were
+measured following the instruction literally, and nothing published since reverses it: they investigate the code just as deeply, find the same
 bugs, then decline to report the ones below your stated bar. Measured recall
 falls while the model's actual bug-finding ability is unchanged, so the harness
 looks like a capability regression.
@@ -106,9 +108,9 @@ preferences."
 out your thought process", "think out loud".
 
 Asking the model to reproduce its own internal reasoning can trip the
-`reasoning_extraction` refusal category — on Fable-class models, Opus 5.5, and
-Sonnet 5.5. On Opus 5.5 and Sonnet 5.5, server-side fallback does not retry that
-category, so the decline reaches the caller. The request also buys little: the visible narration
+`reasoning_extraction` refusal category — on Fable-class models, Opus 5.5 and
+5.6, and Sonnet 5.5 and 5.6. Server-side fallback does not retry that category,
+so the decline reaches the caller. The request also buys little: the visible narration
 is a reconstruction, not the reasoning itself.
 
 **Rewrite:** ask for evidence. `file:line` citations, the command and its
@@ -143,7 +145,7 @@ covered.
 
 Note the opposite failure exists and is not this rule: at `low` effort some
 models call search and retrieval tools less often, and Sonnet 5.5 sometimes
-answers chat and knowledge-work questions from training knowledge. The fix there
+answered chat and knowledge-work questions from training knowledge. The fix there
 is to raise effort for those turns, remove tool-discouraging text ("minimize tool
 calls"; `P015` flags it), or say *why* verification matters for that class of
 query — not to reinstate a blanket default.
@@ -158,7 +160,10 @@ cadence fights that: it interrupts work at arbitrary points and adds messages
 nobody asked for.
 
 **Rewrite:** delete it. If the *shape* of the updates is wrong, show one example
-of the update you want — a positive example outperforms a cadence rule.
+of the update you want — a positive example outperforms a cadence rule. If Opus
+5.6 or Sonnet 5.6 goes quiet or starts without a plan, ask for updates at events
+(a new part of the work, a changed plan, something slow), not at a count
+(`model-opus-5-6.md#progress-updates`).
 
 ## P007 negative-enumeration-density
 
@@ -191,7 +196,7 @@ rule across every task it is a cost with no ceiling.
 **Fires on:** "use subagents whenever ...", "delegate liberally", "spawn
 multiple agents".
 
-Opus 5.5 and Fable-class models delegate readily without being asked, and Fable
+Opus and Fable-class models delegate readily without being asked, and Fable
 5.2 delegates as much as the harness invites. An open-ended nudge produces
 sub-agents for work a single search would finish, and each spawn multiplies cost
 and wall-clock time. On Fable 5.2 the guide's first fix for over-delegation is
@@ -218,18 +223,16 @@ prefill", "prefilled response".
 These patterns are removed, not merely discouraged. Manual extended thinking with
 `budget_tokens` returns 400 on current models; a prefilled assistant message on
 the final turn returns 400 from the 4.6 generation onward. Thinking cannot be
-turned off on most models this skill tracks: Fable 5.2 is adaptive only, Opus 5.5
-does not accept `disabled`, and Sonnet 5.5 returns 400 with a message pointing
-to `between_tools`. Haiku 5.5 is the exception — it accepts `disabled` at
+turned off on most models this skill tracks: Fable 5.2, Opus 5.6, and Sonnet 5.6
+are adaptive only, and the last two also reject `between_tools`, which was Sonnet
+5.5's lowest setting. Haiku 5.5 is the exception — it accepts `disabled` at
 `high` effort or below (400 at `xhigh`/`max`) — but its guide still prefers a
 lower effort level, so the finding stands unless the document targets Haiku 5.5
 deliberately.
 
 **Rewrite:** adaptive thinking (`thinking: {type: "adaptive"}`) with the
 `effort` parameter, and `max_tokens` as the hard ceiling. For less thinking,
-lower effort; on Sonnet 5.5, `thinking: {type: "between_tools"}` is the lowest
-setting (accepted at `high` effort or below). Drop any "do not think"
-instruction that accompanied `disabled`. For prefills: use
+lower effort. Drop any "do not think" instruction that accompanied `disabled`. For prefills: use
 structured outputs for schemas, tool enums for classification, and a direct
 instruction ("Respond directly without preamble") for preamble suppression.
 
@@ -237,8 +240,9 @@ instruction ("Respond directly without preamble") for preamble suppression.
 
 **Fires on:** `temperature:`, `top_p:`, `top_k:` with a value.
 
-Setting any of these to a non-default value returns 400 on Sonnet 5,
-Sonnet 5.5, and Haiku 5.5. Prompts that relied on temperature for stylistic variety need a
+Setting any of these to a non-default value returns 400 on current models. Opus
+5.6 and Sonnet 5.6 can reject them even at the default value (API version
+`2026-10-21` and later). Prompts that relied on temperature for stylistic variety need a
 different lever.
 
 **Rewrite:** remove the parameter. For variety, ask the model to propose several
@@ -252,7 +256,8 @@ Two problems. Prohibitions steer formatting weakly — describing the output you
 want works better. And the models these rules were written against are gone:
 Fable 5.1 formatted sparsely, so an inherited anti-formatting block suppressed
 structure the content needed; Fable 5.2 follows style rules closely enough that
-a hard limit makes its prose choppy.
+a hard limit makes its prose choppy; Sonnet 5.6 under an anti-Markdown block
+almost never writes a list.
 
 **Rewrite:** "Do not use markdown" becomes "Write in flowing prose paragraphs."
 Where some structure is right, say when: "Use lists when the content is
@@ -264,10 +269,9 @@ prose." On a model that already under-formats, delete the block outright.
 **Fires on:** "hold all findings for the final response", "do not provide
 progress updates", "no running commentary".
 
-Written for models that over-narrated. Fable 5.2 can run long tool chains with
-little user-facing text and no opening line, so inherited suppression produces a
-run that goes silent for minutes. The Sonnet 5.5 guide names "hold
-all findings for the final response" as an instruction to remove.
+Written for models that over-narrated. Fable 5.2, Opus 5.6, and Sonnet 5.6 can
+make many tool calls with little user-facing text and no opening line, so
+inherited suppression produces a run that goes silent for minutes.
 
 **Rewrite:** remove the suppression first, then check whether you still need
 anything. If you do, say when you want text and what it should contain: "Say in
@@ -279,11 +283,11 @@ important or change direction; close with a recap that stands on its own."
 **Fires on:** `tool_choice` with type `any` or `tool`, and SDK
 `ToolChoiceAny` / `ToolChoiceTool`.
 
-Sonnet 5.5 and Fable 5.2 reject forced tool use with a 400 (Sonnet 5.5 also on
-the token-counting endpoint); earlier models accepted it. `auto` (the default) and `none` still
-work. Severity is `warn` rather than `error` because the call is valid on other
-models — confirm the document targets Sonnet 5.5 or Fable 5.2. Haiku 5.5 accepts forced
-tool use but then skips thinking before the call.
+Opus 5.6, Sonnet 5.6, and Fable 5.2 reject forced tool use with a 400 (the first
+two also on the token-counting endpoint); older models accepted it. `auto` (the
+default) and `none` still work. Severity is `warn` rather than `error` because
+the call is valid on Haiku 5.5, which then skips thinking before the call —
+confirm which model the document targets.
 
 **Rewrite:** `tool_choice: {"type": "auto"}` plus `strict: true` on the tool for
 schema-valid input (on Amazon Bedrock, `auto` alone). The model can now answer
@@ -294,9 +298,9 @@ without the tool, so say in the prompt when to call it.
 **Fires on:** "only use tools when strictly necessary", "minimize tool calls",
 "use tools sparingly", "avoid using tools unless".
 
-The reverse of P005. Sonnet 5.5 sometimes answers chat and knowledge-work
+The reverse of P005. Sonnet 5.5 sometimes answered chat and knowledge-work
 questions from training knowledge when a search would catch details that have
-changed, and Fable 5.1 searched less at `low` effort (not re-measured on 5.2). A standing instruction to
+changed (not restated for 5.6), and Fable 5.1 searched less at `low` effort (not re-measured on 5.2). A standing instruction to
 hold back on tools makes that worse. The Sonnet 5.5 guide names exactly these
 phrases as the first thing to remove.
 
@@ -305,6 +309,8 @@ check: "Use the search tool to check specifics that may have changed since your
 training, such as what is allowed, required or charged, even when you feel
 confident." Where cost is the real concern, lower effort or cap the budget
 instead of discouraging tools in prose.
+The tested texts for models that over-research are not this rule
+(`model-opus-5-6.md#focused-research`, `model-sonnet-5-6.md#web-research`).
 
 ## P016 think-less-instruction
 
@@ -312,16 +318,17 @@ instead of discouraging tools in prose.
 thinking", "do not think before answering", "minimize your thinking", "think
 less".
 
-A prompt line is the wrong lever for thinking depth on current models. On Fable
-5.2 it did not stop thinking at `medium` effort and above (and at `high` the
-model thinks before almost every reply); on Sonnet 5.5 and Haiku 5.5 it is
-unreliable. The line stays in the prompt, costs tokens, and changes nothing.
+A prompt line is the wrong first lever for thinking depth. On Fable 5.2 it did
+not stop thinking at `medium` effort and above (and at `high` the model thinks
+before almost every reply); on Haiku 5.5 it is unreliable. The exception is
+Sonnet 5.6 at `low`, where its guide's own text more than halves thinking tokens
+at some cost in accuracy (`model-sonnet-5-6.md#reducing-thinking`): keep that
+text in a document that targets Sonnet 5.6 and needs the speed.
 
-**Rewrite:** delete the line and lower `effort` for the affected turns — a
-per-message effort change keeps the prompt cache. The related chat lines from
-the Opus 5.5 guide ("treat that answer as done") do reduce follow-up thinking on
-Fable 5.2, but make it far less likely to point out mistakes in its earlier
-answers; keep them only where that trade is acceptable.
+**Rewrite:** delete the line and lower `effort` for the affected turns. The
+related chat lines from the Opus 5.5 guide ("treat that answer as done") do reduce
+follow-up thinking on Fable 5.2, but make it far less likely to point out its
+earlier mistakes; keep them only where that trade is acceptable.
 
 ## D001 doc-size-budget
 
@@ -370,7 +377,8 @@ Judgment items for the reviewing pass. None are detectable by pattern:
   anything downstream merges the result mechanically.
 - **A caution whose reason is gone.** Memory files, notes, and instruction files
   collect "never" rules, some written by the model itself. Fable 5.2 applies
-  them as written and starts asking for approvals nobody needs. For each one,
+  them as written, and Opus 5.6 treats notes and other agents' warnings as rules,
+  so both ask for approvals nobody needs. For each one,
   ask whether the incident behind it can still happen; delete it if not.
 - **An absolute rule without its exception.** "Never push" plus a separate
   "approved steps may proceed" line leaves the model refusing an approved step.
@@ -387,5 +395,6 @@ Judgment items for the reviewing pass. None are detectable by pattern:
   fixes nearby problems, or adds beside the existing structure and reports them,
   follows what the prompt says about whose code it is. A document for a coding
   agent should say which one it wants.
-- **Uncalibrated length.** Documents the model writes run long by default; if a
-  document is a deliverable, say how long it should be.
+- **Uncalibrated length.** If a document is a deliverable, say how long or how
+  complete it should be. Older models ran long; Opus 5.6 can be too terse, so an
+  inherited "be concise" line may now cut content.
