@@ -38,7 +38,12 @@ the wrong path.
   it so, and follow the filing rules for security findings.
 - **TL4 Harness drift.** Dangling references from S-TL4. Instructions that contradict
   each other or the code. Skills whose "Owns" lines overlap, or a recurring task no
-  skill owns. Text that restates what the tooling already enforces.
+  skill owns. Text that restates what the tooling already enforces. For the content of
+  instruction files, apply checks C001–C013 in the `auditing-prompt-docs` skill's
+  `references/harness-practices.md`: content derivable from the code, a missing check
+  command, a zero-exception rule that only exists in prose, a hook that enforces a
+  preference, scaffolding written for older models. Its "What stays" list bounds the
+  deletions.
 - **TL5 Strictness vs reality.** Global disables that hide real problems. Suppressions
   clustered in one rule, which suggests the rule or the code needs changing.
 - **TL6 Repository scripts.** Scripts without tests where the repository's own rules

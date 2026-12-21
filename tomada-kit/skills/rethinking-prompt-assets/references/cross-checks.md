@@ -133,7 +133,8 @@ Instructions whose reason is gone.
 - The wording-level version of this check, and the list of phrasings that now hurt, is
   the `auditing-prompt-docs` linter and its rules file. Run the linter over the
   in-scope files for the mechanical hits and use its per-model references to decide
-  whether a reason still holds. Structural leftovers (a whole section, phase or asset
+  whether a reason still holds; its `references/harness-practices.md` lists the
+  scaffolding current models have outgrown and what never to cut. Structural leftovers (a whole section, phase or asset
   that exists for a departed model) are this check's own.
 
 ## X8: Memory files against skills

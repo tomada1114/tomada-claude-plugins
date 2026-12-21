@@ -5,7 +5,7 @@
 Prompts that run on Opus 5.5 stay as they are; change one only where a behavior
 below is actually observed. The page targets applications that call the API
 directly: Claude Code builds its own prompts, so its texts are not needed in
-Claude Code itself. The Opus 5.5 and Opus 5 items at the end of this file are the
+Claude Code itself, except the CLAUDE.md lines named as such below. The Opus 5.5 and Opus 5 items at the end of this file are the
 starting point for prompts written for older models. This file replaces the Opus
 5.5 file. Provenance in `sources.md`.
 
@@ -17,6 +17,7 @@ starting point for prompts written for older models. This file replaces the Opus
 - [Focused research](#focused-research)
 - [Progress updates](#progress-updates)
 - [Unnecessary check-ins](#unnecessary-check-ins)
+- [Amount of checking](#amount-of-checking)
 - [Slow commands and compaction](#slow-commands-and-compaction)
 - [Written work](#written-work)
 - [Calculations](#calculations)
@@ -35,6 +36,7 @@ starting point for prompts written for older models. This file replaces the Opus
 | An agent with search or document tools reads more than the task needs | [Focused research](#focused-research) |
 | Tool calls start before the user hears the plan | [Progress updates](#progress-updates) |
 | Asks for permission too often, or leaves work unfinished out of caution | [Unnecessary check-ins](#unnecessary-check-ins) |
+| Tests, benchmarks, or re-runs go beyond what the change needs | [Amount of checking](#amount-of-checking) |
 | Tests and builds make tasks slow; a compaction summary is missing | [Slow commands and compaction](#slow-commands-and-compaction) |
 | Written work leaves out needed detail, is hard to follow, or runs past a limit | [Written work](#written-work) |
 | A number-only answer is wrong | [Calculations](#calculations) |
@@ -110,7 +112,20 @@ The cost: it becomes less likely to follow some system prompt and tool
 instructions, and slightly more likely to disrupt another agent's work. State an
 action that always needs approval as a rule, enforce it in the application, and
 test on tasks where the model should stop. For an audit, first delete the stale
-cautions the model is obeying (`rules.md#what-the-linter-cannot-see`).
+cautions the model is obeying (`judgment-items.md`).
+
+In Claude Code, the launch post suggests one short CLAUDE.md line for the same problem:
+think independently, and do not simply obey other agents. It also says to write key
+rules in CLAUDE.md rather than have another agent relay them.
+
+## Amount of checking
+
+It runs more checks than Opus 5.5 and waits for them, which suits a migration and not
+a one-line edit. Say how much is enough, in CLAUDE.md for Claude Code
+(`harness-practices.md#give-it-a-check-to-run`). A line telling it to do only what was
+asked and list other work at the end keeps it on task; drop that line where more
+initiative is wanted. A target such as "aim for about 60 minutes" also speeds up long
+tasks, but some runs stopped before finishing: use it where a person reviews the result.
 
 ## Slow commands and compaction
 
@@ -166,6 +181,11 @@ Before you give a number, work the calculation out step by step, in your thinkin
 
 - It keeps visual work simple unless asked for more. "Make visuals look better."
   in the user message improved most visuals, at 15–40% more output tokens.
+- Give it the sketch, drawing, or screenshot itself rather than a description. With
+  several sources, ask what in them does not match: it surfaces conflicts and shows
+  whether they were read.
+- The second message does much of the work on anything people will see. Name what to
+  change; "improve it" is too vague.
 - It can estimate how long its own work takes. Estimates assume the model does
   the work; if people will, say so.
 

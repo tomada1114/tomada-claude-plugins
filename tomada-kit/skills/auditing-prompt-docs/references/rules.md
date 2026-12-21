@@ -30,9 +30,11 @@ is prompting (`<!-- prompt-lint-ignore-file: P002,P003 -->` at the top, or
 - [P014 forced-tool-choice](#p014-forced-tool-choice)
 - [P015 tool-discouragement](#p015-tool-discouragement)
 - [P016 think-less-instruction](#p016-think-less-instruction)
+- [P017 effort-booster](#p017-effort-booster)
 - [D001 doc-size-budget](#d001-doc-size-budget)
 - [D002 duplicate-directive](#d002-duplicate-directive)
-- [What the linter cannot see](#what-the-linter-cannot-see)
+
+Defects no pattern can catch are in `judgment-items.md`.
 
 ---
 
@@ -75,7 +77,10 @@ changes done without one, and both guides recommend exactly that instruction
 (`model-sonnet-5-6.md#carried-over-from-sonnet-55`,
 `model-haiku-5-5.md#verification-on-coding-tasks`). Nor is an instruction to work
 a calculation out before giving a number, which the Opus 5.6 guide recommends
-(`model-opus-5-6.md#calculations`).
+(`model-opus-5-6.md#calculations`). Nor is a memory file's list of check commands, a
+check of the finished work against written criteria, or a line that names a failure
+the tool result would not show ("the import exits 0 on partial failure; read its
+log"). Those give Claude something to run (`harness-practices.md#give-it-a-check-to-run`).
 
 ## P002 severity-self-filtering
 
@@ -129,6 +134,10 @@ it should not, the rule applies where it should not.
 **Rewrite:** `CRITICAL: You MUST use this tool when the user mentions X` becomes
 `Use this tool when the user mentions X`. Keep hard emphasis for the small set
 of genuinely irreversible constraints, and say what breaks when it is violated.
+
+If the emphasis was added because the line kept being missed, rewording is not the
+whole fix: the file is too long, or the rule cannot bend and belongs in a hook or deny
+rule (`harness-practices.md#two-kinds-of-instruction`).
 
 ## P005 tool-overtrigger
 
@@ -189,7 +198,8 @@ requested.
 
 **Rewrite:** define done. "Include as many relevant features as possible" is a
 legitimate instruction on the one task that wants maximal output; as a standing
-rule across every task it is a cost with no ceiling.
+rule across every task it is a cost with no ceiling. The Claude Code guide's "be
+ambitious" is the same case: it states scope for one request.
 
 ## P009 open-ended-delegation
 
@@ -330,6 +340,25 @@ related chat lines from the Opus 5.5 guide ("treat that answer as done") do redu
 follow-up thinking on Fable 5.2, but make it far less likely to point out its
 earlier mistakes; keep them only where that trade is acceptable.
 
+## P017 effort-booster
+
+**Fires on:** "think hard", "think harder", "be extra careful", "don't be lazy", "do
+not give up".
+
+These urge effort without saying what is missing. In Claude Code they are ordinary
+prompt text that nudges the model within its effort level and cannot raise it, and
+current models carry an agreed task through without being told.
+
+**Rewrite:** delete the line. For deeper reasoning raise `effort`; for finishing the
+work give a check to pass, and in unattended runs `/goal` or a `Stop` hook
+(`harness-practices.md#give-it-a-check-to-run`).
+
+Not this rule: `ultrathink`, a keyword Claude Code acts on for one turn; "keep going
+until the tests pass", which names a check; a line saying what to try before reporting
+failure ("run it and read the error first"); and the tested early-stop texts in the
+per-model files (`model-fable-5-2.md`, `model-haiku-5-5.md`, and the unattended-run
+text in `model-opus-5-6.md#carried-over-from-opus-55`).
+
 ## D001 doc-size-budget
 
 **Fires on:** body lines past the budget for the document kind.
@@ -355,46 +384,3 @@ someone edits one copy.
 
 **Rewrite:** keep the statement at the point where it is acted on; delete the
 other.
-
----
-
-## What the linter cannot see
-
-Judgment items for the reviewing pass. None are detectable by pattern:
-
-- **An instruction that restates default behavior.** The most common defect in
-  an older document. For the longest sections, ask what the model would do
-  without them; if the answer is "the same thing," delete.
-- **A missing reason.** "Never use ellipses" underperforms "your response is
-  read aloud by a text-to-speech engine, which cannot pronounce ellipses."
-- **Unstated scope.** Models do not silently generalize an instruction from one
-  item to another. "Apply this to every section, not just the first" is
-  necessary, not redundant.
-- **Prescriptiveness out of proportion to fragility.** Step-by-step scripting
-  belongs to operations that break when improvised. Elsewhere it degrades
-  output: state the goal, the constraints, and the output contract.
-- **A missing output contract.** Exact section names and finding format, where
-  anything downstream merges the result mechanically.
-- **A caution whose reason is gone.** Memory files, notes, and instruction files
-  collect "never" rules, some written by the model itself. Fable 5.2 applies
-  them as written, and Opus 5.6 treats notes and other agents' warnings as rules,
-  so both ask for approvals nobody needs. For each one,
-  ask whether the incident behind it can still happen; delete it if not.
-- **An absolute rule without its exception.** "Never push" plus a separate
-  "approved steps may proceed" line leaves the model refusing an approved step.
-  Put the exception in the rule: "get a go-ahead before pushing."
-- **An approval rule that names a category instead of actions.** "Ask before
-  sending messages outside this conversation" also blocks routine requests to
-  colleagues. Name the exact actions that need approval, and the routine ones
-  (safe retries, for instance) that do not.
-- **A hard style limit.** Word counts per sentence and one-idea-per-line rules
-  are followed to the letter and make prose choppy. Describe the reader instead.
-- **A token budget written into the prompt.** Its size changes how much Fable
-  5.2 spends; test the task without it.
-- **Silence about code ownership.** Whether the model merges duplicated code and
-  fixes nearby problems, or adds beside the existing structure and reports them,
-  follows what the prompt says about whose code it is. A document for a coding
-  agent should say which one it wants.
-- **Uncalibrated length.** If a document is a deliverable, say how long or how
-  complete it should be. Older models ran long; Opus 5.6 can be too terse, so an
-  inherited "be concise" line may now cut content.

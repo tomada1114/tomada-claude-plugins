@@ -137,6 +137,17 @@ class LineRuleTests(unittest.TestCase):
         self.assertNotIn("P016", rules_in("Think the problem through before you answer."))
         self.assertNotIn("P016", rules_in("Lower the effort level for easy turns."))
 
+    def test_effort_booster(self):
+        self.assertIn("P017", rules_in("Think harder about the edge cases."))
+        self.assertIn("P017", rules_in("Be extra careful on every ticket."))
+        self.assertIn("P017", rules_in("Don't be lazy."))
+        self.assertIn("P017", rules_in("Do not give up."))
+
+    def test_keywords_and_checks_are_not_boosters(self):
+        self.assertNotIn("P017", rules_in("Type ultrathink for one deeper turn."))
+        self.assertNotIn("P017", rules_in("Run the auth tests and keep going until they pass."))
+        self.assertNotIn("P017", rules_in("Run it and read the error before reporting failure."))
+
     def test_sampling_params(self):
         self.assertIn("P011", rules_in("temperature: 0.7"))
 

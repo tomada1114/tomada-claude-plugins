@@ -4,7 +4,8 @@
 
 What holds across current Claude models. The anti-patterns and their rewrites
 live in `rules.md`; this file is the positive side — what to write, and the
-divergences that decide which model file to open next.
+divergences that decide which model file to open next. Where an instruction belongs in
+a Claude Code setup, and which scaffolding to retire, is in `harness-practices.md`.
 
 ## Table of Contents
 
@@ -84,6 +85,11 @@ resists description.
 
 Positive examples outperform prohibitions in every measured case. Reach for a
 prohibition only where the wrong action is irreversible.
+
+This holds for the shape of the output. Examples of how to **use a tool** do the
+opposite on the Claude 5 generation: they narrow the model to the paths shown. Put
+that intent into parameter names, enums, and the tool description
+(`harness-practices.md#tools-and-examples`).
 
 ## Structure
 

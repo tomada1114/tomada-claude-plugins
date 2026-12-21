@@ -257,6 +257,19 @@ LINE_RULES: list[LineRule] = [
         ],
     ),
     LineRule(
+        id="P017",
+        name="effort-booster",
+        severity="warn",
+        why="Urging effort does not raise it: these phrases only nudge within the effort level, and current models finish agreed work unprompted.",
+        fix="Delete it. Raise effort for depth; for completion, give a check to pass (or /goal, or a Stop hook, when unattended).",
+        patterns=[
+            r"\bthink\s+(really\s+|very\s+)?hard(er)?\b",
+            r"\bbe\s+(extra|extremely|very)\s+careful\b",
+            r"\b(do\s+not|don'?t|never)\s+be\s+lazy\b",
+            r"\b(do\s+not|don'?t|never)\s+give\s+up\b",
+        ],
+    ),
+    LineRule(
         id="P012",
         name="negative-formatting-rule",
         severity="warn",

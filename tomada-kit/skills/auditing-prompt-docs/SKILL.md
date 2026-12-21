@@ -4,11 +4,12 @@ description: >-
   Audit and fix prompt-bearing documents — SKILL.md, CLAUDE.md, AGENTS.md, agent and
   command definitions, reference files, whole repositories — against Anthropic's
   published prompting guidance for current Claude models, proposing edits for approval
-  before writing anything. Also answers how to prompt a specific model: holds the per-
-  model guidance for Claude Opus 5.6, Claude Sonnet 5.6, Claude Fable 5.2, and
-  Claude Haiku 5.5 alongside the cross-model practices. Use when reviewing or slimming an
-  instruction file, when instructions are ignored or fire too often, when migrating a
-  prompt to a newer model, or when refreshing this guidance after a model release.
+  before writing anything. Also answers how to prompt a specific model (Claude Opus 5.6,
+  Sonnet 5.6, Fable 5.2, Haiku 5.5) and how to set up the Claude Code harness for current
+  models: what goes in CLAUDE.md, a rule, a skill, or a hook, and which old scaffolding to
+  retire. Use when reviewing or slimming an instruction file, when instructions are
+  ignored or fire too often, when migrating a prompt or harness to a newer model, or
+  when refreshing this guidance after a model release.
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/lint_prompt_doc.py:*)
 ---
 
@@ -32,7 +33,9 @@ then edits to the target — only after the user approves them.
 
 Read [references/general-practices.md](references/general-practices.md) first; it holds the cross-model practices
 and the table of where the models diverge. Open the file for the model in
-question when the answer turns on that model's behavior. Answer from those files
+question when the answer turns on that model's behavior, and
+[references/harness-practices.md](references/harness-practices.md) when it is about CLAUDE.md, rules,
+hooks, skills, subagents, or how to give an agent a check. Answer from those files
 rather than from memory, and say which model a claim is measured on — guidance
 for one model is not automatically true of another.
 
@@ -55,9 +58,16 @@ label, not the treatment.
 ### 2. Read for what the linter cannot see
 
 The mechanical findings are the smaller half. Read each document for the
-judgment items in [references/rules.md](references/rules.md#what-the-linter-cannot-see) — above all,
+items in [references/judgment-items.md](references/judgment-items.md) — above all,
 instructions that restate behavior the model already has, which are the most
 common defect and always a deletion.
+
+When the target is a memory file, a repository, or an agent setup, first ask whether
+each line belongs there at all: run the checks C001–C013 in
+[references/harness-practices.md](references/harness-practices.md#checks), and hold every deletion
+against its [What stays](references/harness-practices.md#what-stays) list. For a whole
+repository, offer to merge the report of Claude Code's own `/doctor prompt-audit` as
+well (`#built-in-audits`); one approval list, no duplicates.
 
 Expect the proposal to remove more than it adds. Length is a recurring cost:
 every line of a memory file or a skill body is re-read on each run.
@@ -65,7 +75,7 @@ every line of a memory file or a skill body is re-read on each run.
 Above ten documents, split this reading across parallel workers where the
 environment supports it (one `architect` worker per group of documents, at most
 four; otherwise read them in sequence). Give each worker the document paths, the
-linter output for them, and the two reference files, and ask for findings in the
+linter output for them, and the reference files that apply, and ask for findings in the
 same shape as the linter's — file, line, what is wrong, proposed replacement.
 
 Suppress a false positive rather than contorting the text around it: a document
@@ -76,8 +86,9 @@ whose subject *is* prompting will quote anti-patterns legitimately. Add
 ### 3. Propose
 
 Write `findings.md` to the output path: one section per document, each item
-giving `file:line`, the rule id where one applies, the current text, the
-replacement, and one line on why. Rank by whether the item degrades output,
+giving `file:line`, the rule or check id where one applies, the current text, the
+replacement, and one line on why. A rule that moves to a hook or deny rule names the
+failure it stops and is a settings change, listed apart from the document edits. Rank by whether the item degrades output,
 costs context for nothing, or is cosmetic. Deletions state what is being deleted
 and why the model no longer needs it.
 
@@ -91,7 +102,7 @@ stay declined — record them in `findings.md` rather than raising them again.
 
 ## Scope boundary
 
-This skill covers what a document *says*. For a skill's structure — frontmatter
+This skill covers what a document *says* and whether a line belongs in it. For a skill's structure — frontmatter
 validity, size and link integrity, script conventions, agent neutrality — use
 the `creating-agent-skills` skill, whose validators cover that ground. The two
 compose: run its structural pass, this skill's wording pass.
@@ -100,8 +111,15 @@ compose: run its structural pass, this skill's wording pass.
 
 - [references/general-practices.md](references/general-practices.md) — cross-model practices and the divergence
   table. Read first on any question or audit.
-- [references/rules.md](references/rules.md) — every linter rule with its rationale and rewrite, plus
-  the judgment items no pattern can catch. Read before proposing changes.
+- [references/rules.md](references/rules.md) — every linter rule with its rationale and rewrite. Read
+  before proposing changes.
+- [references/judgment-items.md](references/judgment-items.md) — the defects no pattern can catch. Read
+  on every audit.
+- [references/harness-practices.md](references/harness-practices.md) — Claude Code setups: what to
+  enforce with hooks and deny rules, what a memory file holds, scaffolding to retire,
+  checks to give an agent, when to fold subagents, what never to cut, how to remove
+  parts safely, and the built-in audit commands. Read when the target is a memory
+  file, a repository, or an agent setup.
 - [references/model-fable-5-2.md](references/model-fable-5-2.md) — Claude Fable 5.2 and Mythos 5.2: effort,
   early stopping, approvals, code ownership, progress updates, subagents, caution
   that piles up, instructions carried over from earlier models, final reports.
