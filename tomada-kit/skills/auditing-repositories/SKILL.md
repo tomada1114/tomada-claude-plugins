@@ -9,9 +9,11 @@ description: >-
   conventions (triaging-issues, issue forms, past issues). A finding inherited from the
   template is also filed in the template repository. Cheap read-only sub-agents collect
   the evidence and Opus analysts judge it. Changes no code; shipping-issues and
-  tdd do that afterwards. Use when asked to audit a repository, find technical debt,
-  review a codebase's architecture or test quality, decide what to refactor, or
-  health-check a template repository.
+  tdd do that afterwards. Use when asked to audit, check or review a repository or its
+  agent harness (AGENTS.md, skills, rules, hooks, CI gates;
+  リポジトリのハーネスの点検・見直し), find technical debt, review a codebase's
+  architecture or test quality, decide what to refactor, or health-check a template
+  repository.
 ---
 
 # Auditing repositories

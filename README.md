@@ -15,6 +15,7 @@ Run `/plugin` to browse interactively.
 
 | Skill | Description |
 |---|---|
+| **asking-muse** | Asks Muse, tomada's resident agent on muse.ai, to do or check something - its skills, memory, side chats… |
 | **auditing-prompt-docs** | Audit and fix prompt-bearing documents — SKILL.md, CLAUDE.md, AGENTS.md, agent and command definitions… |
 | **auditing-repositories** | Audit the repository you are in, often a template or an app cut from one, for technical debt and room to… |
 | **authoring-goal-prompts** | Author a self-contained prompt for Claude Code's /goal command, run unattended in a separate session — a… |

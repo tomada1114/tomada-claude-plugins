@@ -10,12 +10,12 @@ description: >-
   skills unused or never firing, delegation that drifted from the model-assignment
   source, flows with wasted stages, ill-fitting coordination or no evaluation,
   cautions that outlived their reason.
-  Applies well-evidenced moves as gated commits; lists the rest.
+  Applies well-evidenced moves as gated commits.
   Use when asked to rethink, consolidate, prune
   or overhaul all skills or the agent setup, to check a multi-skill flow's shape,
   or find unused or redundant skills. Not for one document's wording
-  (auditing-prompt-docs), one skill's structure (creating-agent-skills), or a
-  repository's code (auditing-repositories).
+  (auditing-prompt-docs) or one skill's structure (creating-agent-skills). For a
+  repository's harness, pair it with auditing-repositories.
 argument-hint: "[scope: empty | asset names | flow <entry skill> | a job in words | repository path] [report-only]"
 allowed-tools: Bash(python3 ${CLAUDE_SKILL_DIR}/scripts/collect_estate.py:*)
 ---
